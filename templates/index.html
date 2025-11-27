@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Codenames Spymaster Helper</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Spymaster AI</h1>
+        <p class="subtitle">Advanced Neural Network Clue Generation</p>
+      </header>
+
+      <div class="card">
+        <form method="POST" action="/">
+          <div class="form-group">
+            <label for="target_words">Target Words (Comma Separated)</label>
+            <input
+              type="text"
+              id="target_words"
+              name="target_words"
+              placeholder="e.g. king, queen, crown"
+              required
+              value="{{ request.form.get('target_words', '') }}"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="enemy_words">Enemy Words (Avoid These)</label>
+            <input
+              type="text"
+              id="enemy_words"
+              name="enemy_words"
+              placeholder="e.g. thief, spy"
+              value="{{ request.form.get('enemy_words', '') }}"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="assassin_word">Assassin Word (Critical Avoid)</label>
+            <input
+              type="text"
+              id="assassin_word"
+              name="assassin_word"
+              placeholder="e.g. death"
+              value="{{ request.form.get('assassin_word', '') }}"
+              style="border-color: var(--danger-color)"
+            />
+          </div>
+
+          <button type="submit" class="btn-submit">Generate Clues</button>
+        </form>
+      </div>
+
+      {% if clues %}
+      <div class="card">
+        <div class="results-header">
+          <h2>Generated Clues</h2>
+          <span class="subtitle">{{ clues|length }} candidates found</span>
+        </div>
+
+        <ul class="clue-list">
+          {% for item in clues %} {% if item.clue %}
+          <li class="clue-item {% if not item.safe %}risky{% endif %}">
+            <div class="clue-word">{{ item.clue }}</div>
+            <div class="clue-stats">
+              <div>
+                Similarity:
+                <span class="stat-value">{{ item.target_sim }}</span>
+              </div>
+              {% if item.max_risk %}
+              <div>
+                Risk:
+                <span
+                  class="stat-value {% if item.safe %}text-success{% else %}text-danger{% endif %}"
+                  >{{ item.max_risk }}</span
+                >
+              </div>
+              {% endif %}
+            </div>
+          </li>
+          {% endif %} {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+  </body>
+</html>
